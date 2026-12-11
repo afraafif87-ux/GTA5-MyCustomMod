@@ -12,19 +12,127 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download ScriptHookV SDK
-        run: |
-          git clone --depth 1 https://github.com/justalemon/ScriptHookV-SDK.git sdk
-          mkdir inc
-          mkdir lib
-          Copy-Item -Path "sdk\inc\*" -Destination "inc\" -Recurse -Force
-          Copy-Item -Path "sdk\lib\*" -Destination "lib\" -Recurse -Force
-
       - name: Setup MSVC Compiler
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Compile C++ to ASI
+      - name: Generate ScriptHookV SDK & Build ASI
         run: |
+          mkdir inc
+          mkdir lib
+
+          @"
+          #pragma once
+          #include <windows.h>
+
+          typedef unsigned long DWORD;
+          typedef unsigned __int64 UINT64;
+          typedef void(*KeyboardHandler)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL);
+
+          #define IMPORT __declspec(dllimport)
+
+          IMPORT void scriptRegister(HMODULE module, void(*LP_SCRIPT_MAIN)());
+          IMPORT void scriptRegisterAdditionalThread(HMODULE module, void(*LP_SCRIPT_MAIN)());
+          IMPORT void scriptUnregister(HMODULE module);
+          IMPORT void nativeInit(UINT64 hash);
+          IMPORT void nativePush64(UINT64 val);
+          IMPORT PUINT64 nativeCall();
+          IMPORT void scriptWait(DWORD time);
+          IMPORT void keyboardHandlerRegister(KeyboardHandler handler);
+          IMPORT void keyboardHandlerUnregister(KeyboardHandler handler);
+          IMPORT int getGameVersion();
+          IMPORT BYTE* getScriptHandleBaseAddress(int handle);
+          IMPORT void presentCallbackRegister(void(*cb)(void*));
+          IMPORT void presentCallbackUnregister(void(*cb)(void*));
+          IMPORT int worldGetAllVehicles(int* arr, int arrSize);
+          IMPORT int worldGetAllPeds(int* arr, int arrSize);
+          IMPORT int worldGetAllObjects(int* arr, int arrSize);
+          IMPORT int worldGetAllPickups(int* arr, int arrSize);
+          "@ | Out-File -FilePath inc\main.h -Encoding ascii
+
+          @"
+          #pragma once
+          #include "main.h"
+
+          typedef DWORD Void;
+          typedef DWORD Any;
+          typedef DWORD uint;
+          typedef DWORD Hash;
+          typedef int Entity;
+          typedef int Player;
+          typedef int FireId;
+          typedef int Ped;
+          typedef int Vehicle;
+          typedef int Cam;
+          typedef int CarGenerator;
+          typedef int Group;
+          typedef int Train;
+          typedef int Pickup;
+          typedef int Object;
+          typedef int Weapon;
+          typedef int Interior;
+          typedef int Blip;
+          typedef int Texture;
+          typedef int TextureDict;
+          typedef int CoverPoint;
+          typedef int Camera;
+          typedef int TaskSequence;
+          typedef int ColourIndex;
+          typedef int Sphere;
+          typedef int ScrHandle;
+
+          struct Vector3 {
+              float x;
+              DWORD _paddingx;
+              float y;
+              DWORD _paddingy;
+              float z;
+              DWORD _paddingz;
+          };
+
+          template <typename T>
+          static inline void nativePush(T val) {
+              UINT64 val64 = 0;
+              if (sizeof(T) > sizeof(UINT64)) return;
+              *reinterpret_cast<T*>(&val64) = val;
+              nativePush64(val64);
+          }
+
+          static inline void nativePush(const char* val) {
+              nativePush64(reinterpret_cast<UINT64>(val));
+          }
+
+          template <typename R, typename... Args>
+          static inline R invoke(UINT64 hash, Args... args) {
+              nativeInit(hash);
+              int dummy[] = { 0, ((void)nativePush(args), 0)... };
+              (void)dummy;
+              return *reinterpret_cast<R*>(nativeCall());
+          }
+          "@ | Out-File -FilePath inc\natives.h -Encoding ascii
+
+          @"
+          LIBRARY ScriptHookV
+          EXPORTS
+              scriptRegister
+              scriptRegisterAdditionalThread
+              scriptUnregister
+              nativeInit
+              nativePush64
+              nativeCall
+              scriptWait
+              keyboardHandlerRegister
+              keyboardHandlerUnregister
+              getGameVersion
+              getScriptHandleBaseAddress
+              presentCallbackRegister
+              presentCallbackUnregister
+              worldGetAllVehicles
+              worldGetAllPeds
+              worldGetAllObjects
+              worldGetAllPickups
+          "@ | Out-File -FilePath lib\ScriptHookV.def -Encoding ascii
+
+          lib /DEF:lib\ScriptHookV.def /OUT:lib\ScriptHookV.lib /MACHINE:X64
           cl /LD /O2 /EHsc main.cpp script.cpp /I inc /link lib/ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
 
       - name: Upload Ready ASI Mod
