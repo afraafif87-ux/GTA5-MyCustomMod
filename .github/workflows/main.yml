@@ -145,7 +145,7 @@ jobs:
           "@ | Out-File -FilePath lib\ScriptHookV.def -Encoding ascii
 
           lib /DEF:lib\ScriptHookV.def /OUT:lib\ScriptHookV.lib /MACHINE:X64
-          cl /LD /O2 /EHsc main.cpp script.cpp /I inc /link lib/ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
+          cl /LD /O2 /EHsc /Zc:strictStrings- /D"WAIT=scriptWait" main.cpp script.cpp /I inc /link lib/ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
 
       - name: Upload Ready ASI Mod
         uses: actions/upload-artifact@v4
