@@ -88,6 +88,11 @@ jobs:
               float z;
               DWORD _paddingz;
           };
+          "@ | Out-File -FilePath inc\types.h -Encoding ascii
+
+          @"
+          #pragma once
+          #include "main.h"
 
           template <typename T>
           static inline void nativePush(T val) {
@@ -108,7 +113,17 @@ jobs:
               (void)dummy;
               return *reinterpret_cast<R*>(nativeCall());
           }
+          "@ | Out-File -FilePath inc\nativeCaller.h -Encoding ascii
+
+          @"
+          #pragma once
+          #include "types.h"
+          #include "nativeCaller.h"
           "@ | Out-File -FilePath inc\natives.h -Encoding ascii
+
+          @"
+          #pragma once
+          "@ | Out-File -FilePath inc\enums.h -Encoding ascii
 
           @"
           LIBRARY ScriptHookV
