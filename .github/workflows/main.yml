@@ -14,12 +14,11 @@ jobs:
 
       - name: Download ScriptHookV SDK
         run: |
+          git clone --depth 1 https://github.com/justalemon/ScriptHookV-SDK.git sdk
           mkdir inc
           mkdir lib
-          curl -L -o sdk.zip "https://github.com/justalemon/ScriptHookV-SDK/archive/refs/heads/master.zip"
-          Expand-Archive -Path sdk.zip -DestinationPath sdk_extracted -Force
-          Copy-Item -Path "sdk_extracted\ScriptHookV-SDK-master\inc\*" -Destination "inc\" -Recurse -Force
-          Copy-Item -Path "sdk_extracted\ScriptHookV-SDK-master\lib\*" -Destination "lib\" -Recurse -Force
+          Copy-Item -Path "sdk\inc\*" -Destination "inc\" -Recurse -Force
+          Copy-Item -Path "sdk\lib\*" -Destination "lib\" -Recurse -Force
 
       - name: Setup MSVC Compiler
         uses: ilammy/msvc-dev-cmd@v1
