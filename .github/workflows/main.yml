@@ -1,0 +1,35 @@
+name: Build MyCustomMod ASI
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ScriptHookV SDK
+        run: |
+          mkdir inc
+          mkdir lib
+          curl -L -o sdk.zip "https://github.com/justalemon/ScriptHookV-SDK/archive/refs/heads/master.zip"
+          Expand-Archive -Path sdk.zip -DestinationPath sdk_extracted -Force
+          Copy-Item -Path "sdk_extracted\ScriptHookV-SDK-master\inc\*" -Destination "inc\" -Recurse -Force
+          Copy-Item -Path "sdk_extracted\ScriptHookV-SDK-master\lib\*" -Destination "lib\" -Recurse -Force
+
+      - name: Setup MSVC Compiler
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile C++ to ASI
+        run: |
+          cl /LD /O2 /EHsc main.cpp script.cpp /I inc /link lib/ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
+
+      - name: Upload Ready ASI Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyCustomMod-ASI
+          path: MyCustomMod.asi
