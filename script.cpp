@@ -4,7 +4,12 @@
 #include "inc/natives.h"
 #include "inc/types.h"
 #include "inc/enums.h"
-
+#define _SET_NOTIFICATION_TEXT_ENTRY(s) _SET_NOTIFICATION_TEXT_ENTRY((char*)(s))
+#define ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(s) ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME((char*)(s))
+#define SET_TIMECYCLE_MODIFIER(s) SET_TIMECYCLE_MODIFIER((char*)(s))
+#define REQUEST_ANIM_DICT(s) REQUEST_ANIM_DICT((char*)(s))
+#define HAS_ANIM_DICT_LOADED(s) HAS_ANIM_DICT_LOADED((char*)(s))
+#define TASK_PLAY_ANIM(p, d, a, ...) TASK_PLAY_ANIM(p, (char*)(d), (char*)(a), __VA_ARGS__)
 int enableVisuals = 1;
 float filterStrength = 0.85f;
 int assassinToggleKey = 0x4B; // حرف K
