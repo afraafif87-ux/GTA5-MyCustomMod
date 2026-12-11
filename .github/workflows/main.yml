@@ -120,7 +120,7 @@ jobs:
           "@ | Out-File -FilePath inc\enums.h -Encoding ascii
 
           git clone --depth 1 https://github.com/zmonoid/deepdrive-scripthookv.git sdk_repo
-          (Get-Content "sdk_repo\inc\natives.h") -replace '(?<!const )char \*', 'const char *' | Set-Content "inc\natives.h"
+          ((Get-Content "sdk_repo\inc\natives.h" -Raw).Replace("char *", "const char *").Replace("const const char *", "const char *")) | Set-Content "inc\natives.h"
 
           @"
           LIBRARY ScriptHookV
