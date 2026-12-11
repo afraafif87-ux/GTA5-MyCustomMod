@@ -117,13 +117,10 @@ jobs:
 
           @"
           #pragma once
-          #include "types.h"
-          #include "nativeCaller.h"
-          "@ | Out-File -FilePath inc\natives.h -Encoding ascii
-
-          @"
-          #pragma once
           "@ | Out-File -FilePath inc\enums.h -Encoding ascii
+
+          git clone --depth 1 https://github.com/zmonoid/deepdrive-scripthookv.git sdk_repo
+          Copy-Item -Path "sdk_repo\inc\natives.h" -Destination "inc\natives.h" -Force
 
           @"
           LIBRARY ScriptHookV
