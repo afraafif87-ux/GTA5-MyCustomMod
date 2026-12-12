@@ -27,7 +27,7 @@ jobs:
 
           ((Get-Content "inc\natives.h" -Raw).Replace("char *", "const char *").Replace("const const char *", "const char *")) | Out-File -FilePath "inc\natives.h" -Encoding ascii
 
-          cl /LD /O2 /EHsc /D"WAIT=scriptWait" script.cpp /I inc /link /MACHINE:X64 lib\ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
+          cl /LD /O2 /EHsc  script.cpp /I inc /link /MACHINE:X64 lib\ScriptHookV.lib user32.lib /OUT:MyCustomMod.asi
 
       - name: Upload Ready ASI Mod
         uses: actions/upload-artifact@v4
